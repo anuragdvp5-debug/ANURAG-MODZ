@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <style>
+    :root {
+      --primary: #00d2ff;
+      --accent: #3a7bd5;
+      --bg: #0a0a0a;
+      --error: #ff3333;
+    }
+
+    body {
+      background: var(--bg);
+      color: white;
+      font-family: 'Segoe UI', sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+    }
+
+    /* --- 3D TRINITY FREE TEXT --- */
+    #title {
+      font-size: 40px;
+      font-weight: 900;
+      letter-spacing: 5px;
+      margin-bottom: 5px;
+      color: #fff;
+      text-transform: uppercase;
+      text-shadow:
+        0 1px 0 #ccc, 0 2px 0 #c9c9c9, 0 3px 0 #bbb, 0 4px 0 #b9b9b9,
+        0 6px 1px rgba(0, 0, 0, .1), 0 0 15px rgba(255, 255, 255, 0.2);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    #title span {
+      color: var(--primary);
+      text-shadow: 0 0 20px var(--primary), 0 0 40px rgba(0, 210, 255, 0.4);
+    }
+
+    @keyframes float {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    /* Trial Duration Badge */
+    .badge {
+      background: rgba(0, 210, 255, 0.05);
+      color: var(--primary);
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-size: 11px;
+      border: 1px solid var(--primary);
+      margin-bottom: 15px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 0 0 10px rgba(0, 210, 255, 0.1);
+      font-weight: bold;
+    }
+
+    /* Root Status Box */
+    #root-bar {
+      width: 75%;
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--primary);
+      border-right: 3px solid var(--accent);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      color: #888;
+      margin-bottom: 20px;
+      text-align: center;
+      letter-spacing: 1px;
+    }
+
+    #rs {
+      color: var(--primary);
+      font-weight: bold;
+      text-shadow: 0 0 5px var(--primary);
+    }
+
+    /* Description Box */
+    .desc-box {
+      width: 80%;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid #222;
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 25px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #bbb;
+    }
+
+    .desc-box b {
+      color: var(--primary);
+    }
+
+    .time-tag {
+      color: #ffeb3b;
+      font-weight: bold;
+      border-bottom: 1px dashed #ffeb3b;
+    }
+
+    /* Login Button */
+    #loginBtn {
+      width: 85%;
+      padding: 18px;
+      background: linear-gradient(45deg, var(--primary), var(--accent));
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 16px;
+      text-transform: uppercase;
+      box-shadow: 0 5px 20px rgba(0, 210, 255, 0.3);
+      transition: 0.3s;
+      cursor: pointer;
+    }
+
+    /* Loader Overlay */
+    #loader-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.97);
+      z-index: 999;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-family: monospace;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 3px solid rgba(255, 255, 255, 0.1);
+      border-top-color: var(--primary);
+      border-bottom-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 20px;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    #loader-text {
+      color: var(--primary);
+      letter-spacing: 2px;
+      font-size: 12px;
+    }
+
+    /* Error Popup */
+    #error-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: #111;
+      border: 2px solid var(--error);
+      border-radius: 15px;
+      padding: 25px;
+      width: 75%;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(255, 51, 51, 0.4);
+      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      from {
+        transform: scale(0.5);
+        opacity: 0;
+      }
+
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .close-btn {
+      background: var(--error);
+      color: white;
+      border: none;
+      padding: 10px 25px;
+      border-radius: 8px;
+      font-weight: bold;
+      margin-top: 15px;
+    }
+
+    .footer {
+      margin-top: 30px;
+      font-size: 10px;
+      color: #444;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+
+<body onload="checkStatus()">
+
+  <div id="loader-overlay">
+    <div class="spinner"></div>
+    <div id="loader-text">INITIALIZING SERVER...</div>
+  </div>
+
+  <div id="error-modal">
+    <div class="modal-content">
+      <h2 style="color:var(--error); margin:0; font-size:18px;">SYSTEM ERROR ⚠️</h2>
+      <p id="err-msg" style="color:#ccc; font-size:14px; margin-top:10px;"></p>
+      <button class="close-btn" onclick="closeModal()">CLOSE</button>
+    </div>
+  </div>
+
+  <div id="title">ANURAG <span>MODZ</span></div>
+
+  <div class="badge">TYPE : FREE </div>
+
+  <div id="root-bar">DEVICE MODE: <span id="rs">CHECKING...</span></div>
+
+  <div class="desc-box">
+    📌 <b>PANEL INFO:</b> This version is in <b>FREE MODE</b>.
+    <br><br>
+    ⏰ <b>Duration:</b> <span class="time-tag">UNLIMITED 🤝</span><br>
+    ✅ No Key Required <br>
+    ✅ Anti-Ban Active <br>
+    ✅ Esp Menu <br>
+    ✅ Root Support Only <br>
+    🪽 Antiban/Antiblacklist
+  </div>
+
+  <button id="loginBtn" onclick="launchFree()">🚀 INJECT PANEL</button>
+
+  <div class="footer">DEVELOPED BY ANURAG </div>
+
+  <script>
+    function checkStatus() {
+      if (typeof Android !== "undefined") {
+        setRoot(Android.isRooted() ? "DEVICE ROOTED" : "NON-ROOT");
+      } else {
+        setRoot("VIRTUAL MODE");
+      }
+    }
+
+    function setRoot(status) {
+      document.getElementById('rs').innerHTML = status;
+    }
+
+    function showLoader(msg) {
+      document.getElementById('loader-overlay').style.display = 'flex';
+      document.getElementById('loader-text').innerHTML = msg;
+    }
+
+    function hideLoader() {
+      document.getElementById('loader-overlay').style.display = 'none';
+    }
+
+    function showError(msg) {
+      document.getElementById('err-msg').innerText = msg;
+      document.getElementById('error-modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('error-modal').style.display = 'none';
+    }
+
+    function launchFree() {
+      showLoader("CONNECTING TO ANURAG SERVER...");
+
+      setTimeout(() => {
+        showLoader("ONLINE LOADING ESP MENU...");
+
+        setTimeout(() => {
+          try {
+            if (typeof Android !== "undefined") {
+              Android.onSuccess();
+            } else {
+              hideLoader();
+              showError("App Interface Not Found!");
+            }
+          } catch (e) {
+            hideLoader();
+            showError("FATAL ERROR: Bridge Connection Failed.");
+          }
+        }, 1200);
+      }, 1000);
+    }
+  </script>
+</body>
+
+</html>
